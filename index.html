@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2457ff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>OmniStudent</title>
+<style>
+:root{--bg:#f3f5fb;--c:#fff;--b:#e1e5f2;--t:#0f1b3d;--m:#5d6a8c;--a:#2457ff;--g:#12a87a;--w:#e5484d;--o:#f5a524}
+@media(prefers-color-scheme:dark){html:not([data-th=light]){--bg:#0a1022;--c:#131b33;--b:#243050;--t:#eaf0ff;--m:#93a1c6;--a:#5b86ff;--g:#2dd4a0}}html[data-th=dark]{--bg:#0a1022;--c:#131b33;--b:#243050;--t:#eaf0ff;--m:#93a1c6;--a:#5b86ff;--g:#2dd4a0}html[data-sz=big]{font-size:118%}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font:.9375rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--t);padding:env(safe-area-inset-top) 0 96px}
+main{max-width:640px;margin:auto;padding:16px;display:grid;gap:14px}
+h1{font-size:1.75rem;line-height:1.15;letter-spacing:-.5px}
+h3{font-size:17px;margin-bottom:10px}
+small,.m{color:var(--m);font-size:.8125rem}
+.card{background:var(--c);border:1px solid var(--b);border-radius:18px;padding:16px}
+.hero{display:flex;align-items:center;gap:16px;padding:20px;border-radius:24px;background:var(--a);color:#fff}
+.hero p{opacity:.85}
+.ring{--p:0;width:92px;height:92px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.25) 0)}
+.ring b{width:72px;height:72px;border-radius:50%;background:var(--a);display:grid;place-items:center;font-size:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat b{display:block;font-size:26px;letter-spacing:-.5px}
+input,select,textarea{width:100%;font:inherit;color:var(--t);background:var(--bg);border:1px solid var(--b);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+textarea{min-height:70px;resize:vertical}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-size:14px;margin-right:12px}
+label input{width:auto;margin:0 4px 0 0}
+.btn{width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;background:var(--a);color:#fff;cursor:pointer}
+.btn.g{background:var(--g)}.btn.s{background:var(--bg);color:var(--t);border:1px solid var(--b)}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--b)}
+.item>div{flex:1}.item b{display:block}.done b{text-decoration:line-through;opacity:.5}
+.item input{width:auto;margin:0}
+.x{background:none;border:0;color:var(--m);font-size:16px;padding:6px;cursor:pointer}
+.bar{height:10px;border-radius:9px;background:var(--bg);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--g)}
+.alert{border-color:var(--o);background:color-mix(in srgb,var(--o) 14%,var(--c))}
+.timer{font-size:64px;font-weight:800;text-align:center;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.q{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q div{border-radius:14px;padding:12px;min-height:96px;font-size:13px}
+.q h4{font-size:14px;margin-bottom:4px}
+.fc{padding:14px;border:1px dashed var(--b);border-radius:14px;margin-top:8px;cursor:pointer}
+.fc span+span,.fc.f span:first-child{display:none}.fc.f span+span{display:block;color:var(--g);font-weight:600}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:608px;margin:auto;background:#14213f;color:#fff;padding:12px 16px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;z-index:9}#toast[hidden]{display:none}#toast button{background:none;border:0;color:#8fb0ff;font:inherit;font-weight:700;cursor:pointer}
+.empty{text-align:center;color:var(--m);padding:10px}.empty span{display:block;font-size:34px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:var(--c);border-top:1px solid var(--b);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--m);font:inherit;font-size:12px;padding:4px;cursor:pointer}
+nav button span{display:block;font-size:21px}.chart{display:flex;gap:8px;height:110px}.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.chart i{width:100%;border-radius:8px 8px 4px 4px;background:var(--a);min-height:3px}
+nav button.on{color:var(--a);font-weight:700}
+@media(prefers-reduced-motion:no-preference){main>*{animation:in .35s both}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" hidden>Deleted. <button onclick="undo()">Undo</button></div>
+<nav>
+<button data-t="home" onclick="go('home')"><span>🏠</span>Home</button>
+<button data-t="plan" onclick="go('plan')"><span>🗓️</span>Plan</button>
+<button data-t="grades" onclick="go('grades')"><span>📈</span>Grades</button>
+<button data-t="focus" onclick="go('focus')"><span>⏱️</span>Focus</button>
+<button data-t="habits" onclick="go('habits')"><span>🌙</span>Habits</button>
+<button data-t="notes" onclick="go('notes')"><span>📝</span>Notes</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={};try{S=JSON.parse(localStorage.omni)||{}}catch(e){}
+S=Object.assign({tasks:[],classes:[],grades:[],notes:[],cards:[],focus:{},habits:{},refl:[],name:'',exams:[],subjects:[],setup:0,th:'',sz:0,notif:0,fired:{}},S);
+const save=()=>{try{localStorage.omni=JSON.stringify(S)}catch(e){}},day=d=>(d||new Date()).toISOString().slice(0,10);
+let tab='home';const D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function subs(){const m={};S.grades.forEach(g=>(m[g.s]=m[g.s]||[]).push(+g.v));return Object.entries(m).map(([s,a])=>({s,avg:a.reduce((x,y)=>x+y,0)/a.length})).sort((a,b)=>a.avg-b.avg)}
+const overall=()=>{const s=subs();return s.length?s.reduce((a,x)=>a+x.avg,0)/s.length:null};
+function saveH(){S.habits[day()]={sl:+$('#hs').value||0,rd:+$('#hr').value||0};save();render()}
+function addR(){const s=$('#rs').value.trim();if(!s)return;S.refl.push({d:day(),s,f:$('#rf').value,n:$('#rn').value});save();render()}
+function extra(i){const r=S.refl[i];S.tasks.push({t:'Extra practice: '+r.s,s:r.s,due:'',u:0,i:1,d:0});save();go('plan')}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='omnistudent-backup.json';a.click()}
+function imp(e){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{S=Object.assign(S,JSON.parse(t));save();render()}catch(x){alert('That file is not a valid backup.')}})}
+const E=(i,t)=>`<div class="empty"><span>${i}</span>${t}</div>`;
+const SJ=()=>`<datalist id="sj">${[...new Set([...(S.subjects||[]),...subs().map(x=>x.s)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+function exs(){return S.exams.map((e,i)=>{const dl=Math.ceil((new Date(e.d)-new Date(day()))/864e5),a=(subs().find(x=>x.s.toLowerCase()===e.s.toLowerCase())||{}).avg,need=4+(100-(a==null?70:a))/10;return{...e,i,dl,m:dl>0?Math.round(need*60/dl):0}}).filter(e=>e.dl>=0).sort((a,b)=>a.dl-b.dl)}
+function addE(){const s=$('#es').value.trim(),d=$('#ed').value;if(!s||!d)return;S.exams.push({s,d});save();render()}
+const OB=()=>`<div class="card"><h3>Welcome to OmniStudent</h3><p class="m" style="margin-bottom:10px">Set up in 30 seconds.</p><input id="nm" placeholder="Your name"><input id="sj2" placeholder="Your subjects, separated by commas"><button class="btn" onclick="fin()">Start studying</button></div>`;
+function fin(){const n=$('#nm').value.trim();if(!n)return;S.name=n;S.subjects=$('#sj2').value.split(',').map(x=>x.trim()).filter(Boolean);S.setup=1;save();render()}
+function TL(){const q=Q.t.toLowerCase();return S.tasks.map((t,i)=>({t,i})).filter(({t})=>(t.t+' '+t.s).toLowerCase().includes(q)).map(({t,i})=>`<div class="item ${t.d?'done':''}"><input type="checkbox" ${t.d?'checked':''} onchange="tog(${i})"><div><b>${esc(t.t)}</b><small>${esc(t.s)} ${t.due?'· due '+t.due:''}</small></div><button class="x" onclick="del('tasks',${i})">✕</button></div>`).join('')||E('✅','Nothing here yet. Add a task above.')}
+function NL(){const q=Q.n.toLowerCase();return S.notes.map((n,i)=>({n,i})).filter(({n})=>(n.t+' '+n.b).toLowerCase().includes(q)).map(({n,i})=>`<div class="card"><div class="item" style="border:0;padding:0"><div><b>${esc(n.t)}</b></div><button class="x" onclick="del('notes',${i})">✕</button></div><p style="white-space:pre-wrap;margin-top:6px">${esc(n.b)}</p></div>`).join('')||E('📝','No notes found.')}
+function ap(){const h=document.documentElement;S.th&&S.th!=='auto'?h.dataset.th=S.th:delete h.dataset.th;S.sz?h.dataset.sz='big':delete h.dataset.sz}
+function setTh(){const o=['auto','light','dark'];S.th=o[(o.indexOf(S.th||'auto')+1)%3];ap();save();render()}
+function setSz(){S.sz=S.sz?0:1;ap();save();render()}
+function enableN(){if(!('Notification' in window)){alert('This browser does not support notifications.');return}Notification.requestPermission().then(p=>{S.notif=p==='granted';save();render()})}
+function chk(){if(!S.notif||!('Notification' in window)||Notification.permission!=='granted')return;const n=new Date(),k=day(),F=S.fired=S.fired||{};
+const f=(id,t,b)=>{if(F[id])return;F[id]=1;save();navigator.serviceWorker&&navigator.serviceWorker.ready?navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:'icon.svg'})).catch(()=>new Notification(t,{body:b})):new Notification(t,{body:b})};
+S.tasks.forEach(t=>{if(!t.d&&t.due===k)f('t'+t.t+t.due,'Due today',t.t)});
+S.classes.forEach(c=>{if(c.d===(n.getDay()+6)%7){const[h,m]=c.tm.split(':'),df=h*60+ +m-(n.getHours()*60+n.getMinutes());if(df>=0&&df<=10)f('c'+c.s+k+c.tm,c.s+' starts soon','In '+df+' minutes')}});
+exs().forEach(e=>{if(e.dl<=1)f('e'+e.s+e.d,e.s+(e.dl?' exam tomorrow':' exam today'),'Good luck!')});
+if(n.getDay()===0&&n.getHours()>=17)f('r'+k,'Weekly reflection','Take 2 minutes in Habits.')}
+function go(t){tab=t;render();scrollTo(0,0)}
+const Q={t:'',n:''};let U=null;
+function del(k,i){U={k,i,v:S[k].splice(i,1)[0]};save();render();const t=$('#toast');t.hidden=0;clearTimeout(del.h);del.h=setTimeout(()=>t.hidden=1,5000)}
+function undo(){if(!U)return;S[U.k].splice(U.i,0,U.v);U=null;$('#toast').hidden=1;save();render()}
+function tog(i){S.tasks[i].d=!S.tasks[i].d;save();render()}
+function addT(){const t=$('#tt').value.trim();if(!t)return;S.tasks.push({t,s:$('#ts').value.trim(),due:$('#td').value,u:$('#tu').checked,i:$('#ti').checked,d:0});save();render()}
+function addC(){const s=$('#cs').value.trim();if(!s)return;S.classes.push({d:+$('#cd').value,tm:$('#ct').value||'08:00',s});save();render()}
+function addG(){const s=$('#gs').value.trim(),v=parseFloat($('#gv').value);if(!s||isNaN(v))return;S.grades.push({s,v:Math.min(100,Math.max(0,v))});save();render()}
+function sim(){const c=+$('#wc').value,g=+$('#wg').value,w=+$('#ww').value/100;if(!w)return;const n=(g-c*(1-w))/w;$('#wr').textContent=n>100?`You would need ${n.toFixed(1)}%, which is above 100. Try a lower target.`:`You need at least ${Math.max(0,n).toFixed(1)}% on the final.`}
+function addN(){const t=$('#nt').value.trim();if(!t)return;S.notes.push({t,b:$('#nb').value});save();render()}
+function addF(){const q=$('#fq').value.trim(),a=$('#fa').value.trim();if(!q||!a)return;S.cards.push({q,a});save();render()}
+/* timer */
+const T={m:'focus',left:1500,id:null};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function startT(){if(T.id){clearInterval(T.id);T.id=null}else T.id=setInterval(()=>{T.left--;if(T.left<=0){if(T.m==='focus'){S.focus[day()]=(S.focus[day()]||0)+25;save()}clearInterval(T.id);T.id=null;T.m=T.m==='focus'?'break':'focus';T.left=T.m==='focus'?1500:300;navigator.vibrate&&navigator.vibrate(300)}tab==='focus'?render():0},1000);render()}
+function resetT(){clearInterval(T.id);T.id=null;T.m='focus';T.left=1500;render()}
+const V={
+home(){const f=S.focus[day()]||0,open=S.tasks.filter(t=>!t.d),ss=subs(),o=overall(),h=new Date().getHours();
+let n=0,d=new Date();while(S.focus[day(d)]>0){n++;d.setDate(d.getDate()-1)}
+const wk=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);return{l:D[(x.getDay()+6)%7],v:S.focus[day(x)]||0}}),mx=Math.max(60,...wk.map(x=>x.v)),done=S.tasks.length-open.length,p=S.tasks.length?Math.round(done/S.tasks.length*100):0;
+let adv='Add your test scores in Grades and I will tell you where to spend your study time.';
+if(ss.length>1){const w=ss[0],s=ss[ss.length-1];adv=`${esc(w.s)} is your weakest subject (${w.avg.toFixed(0)}%). Move about 30 minutes of daily study from ${esc(s.s)} (${s.avg.toFixed(0)}%) to ${esc(w.s)} so your overall average does not drop.`}else if(ss.length)adv=`Add scores for a second subject to unlock study recommendations.`;
+if(!S.setup)return OB();const ex=exs();if(ex[0]&&ex[0].dl<=7)adv+=' '+esc(ex[0].s)+' exam in '+ex[0].dl+' day(s): aim for '+ex[0].m+' minutes a day.';return`<section class="hero"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div><h1>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${S.name?', '+esc(S.name):''}</h1><p>${open.length?`${open.length} task${open.length>1?'s':''} still open today.`:'Nothing open. Plan your next win.'}</p></div></section>
+${S.name?'':`<div class="card"><h3>What should I call you?</h3><input id="nm" placeholder="Your name"><button class="btn" onclick="S.name=$('#nm').value.trim();save();render()">Save name</button></div>`}
+<div class="grid"><div class="card stat"><small>Average grade</small><b>${o===null?'–':o.toFixed(0)+'%'}</b></div><div class="card stat"><small>Focus today</small><b>${f} min</b></div><div class="card stat"><small>Focus streak</small><b>${n} day${n==1?'':'s'}</b></div><div class="card stat"><small>Tasks done</small><b>${done}/${S.tasks.length}</b></div></div>
+<div class="card"><h3>Focus this week</h3><div class="chart">${wk.map(x=>`<div><i style="height:${x.v/mx*100}%"></i><small>${x.l}</small></div>`).join('')}</div><small style="display:block;margin-top:8px">Minutes of completed focus sessions per day.</small></div>
+${ex.length?`<div class="card"><h3>Exam countdown</h3>${ex.map(e=>`<div class="item"><div><b>${esc(e.s)}</b><small>${e.dl?e.dl+' days left':'Today'}. Aim for ${e.m} min a day.</small></div></div>`).join('')}</div>`:''}
+<div class="card"><h3>🧠 Study advisor</h3><p>${adv}</p></div>
+${f>180?`<div class="card alert"><h3>🔥 Burnout radar</h3><p>You have studied ${f} minutes today. Take a real break: walk, drink water, rest your eyes.</p></div>`:''}
+<div class="card"><h3>Settings</h3><div class="r"><button class="btn s" onclick="enableN()">${S.notif?'Reminders on':'Turn on reminders'}</button><button class="btn s" onclick="setTh()">Theme: ${S.th||'auto'}</button><button class="btn s" onclick="setSz()">Text: ${S.sz?'large':'normal'}</button><button class="btn s" onclick="exp()">Export backup</button></div><button class="btn s" style="margin-top:8px" onclick="$('#imp').click()">Import backup</button><input id="imp" type="file" accept=".json" hidden onchange="imp(event)"><small style="display:block;margin-top:8px">Your data stays on this device. Nothing is sent anywhere.</small></div>
+<div class="card"><h3>Next up</h3>${open.sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).slice(0,3).map(t=>`<div class="item"><div><b>${esc(t.t)}</b><small>${esc(t.s)} ${t.due?'· due '+t.due:''}</small></div></div>`).join('')||E('🎉','No open tasks. Add one in Plan.')}</div>`},
+plan(){return`<div class="card"><h3>Add a task</h3><input id="tt" placeholder="Task or assignment"><div class="r"><input id="ts" list="sj" placeholder="Subject"><input id="td" type="date"></div><label><input type="checkbox" id="tu">Urgent</label><label><input type="checkbox" id="ti">Important</label><button class="btn" style="margin-top:10px" onclick="addT()">Add task</button></div>
+<div class="card"><h3>Tasks</h3><input placeholder="Search tasks or subjects" value="${esc(Q.t)}" oninput="Q.t=this.value;$('#tl').innerHTML=TL()"><div id="tl">${TL()}</div></div>
+<div class="card"><h3>Exams</h3><div class="r"><input id="es" list="sj" placeholder="Subject"><input id="ed" type="date"></div><button class="btn s" onclick="addE()">Add exam</button>${exs().map(e=>`<div class="item"><div><b>${esc(e.s)}</b><small>${e.d}, ${e.dl} days left</small></div><button class="x" onclick="del('exams',${e.i})">✕</button></div>`).join('')}</div>
+<div class="card"><h3>Class timetable</h3><div class="r"><select id="cd">${D.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select><input id="ct" type="time" value="08:00"></div><input id="cs" list="sj" placeholder="Subject"><button class="btn s" onclick="addC()">Add class</button>
+${S.classes.map((c,i)=>({c,i})).sort((a,b)=>a.c.d-b.c.d||a.c.tm.localeCompare(b.c.tm)).map(({c,i})=>`<div class="item"><div><b>${esc(c.s)}</b><small>${D[c.d]} at ${c.tm}</small></div><button class="x" onclick="del('classes',${i})">✕</button></div>`).join('')}</div>`},
+grades(){const ss=subs(),o=overall();return`<div class="card"><h3>Add a test score</h3><div class="r"><input id="gs" list="sj" placeholder="Subject"><input id="gv" type="number" inputmode="decimal" placeholder="Score %"></div><button class="btn g" onclick="addG()">Save score</button></div>
+<div class="card"><h3>Subject averages</h3>${ss.slice().reverse().map(x=>`<div style="margin-bottom:12px"><b>${esc(x.s)}</b> <span class="m">${x.avg.toFixed(1)}%</span><div class="bar"><i style="width:${x.avg}%;background:${x.avg<50?'var(--w)':x.avg<70?'var(--o)':'var(--g)'}"></i></div></div>`).join('')||E('📈','No scores yet. Add your first test above.')}</div>
+<div class="card"><h3>What-if simulator</h3><p class="m" style="margin-bottom:8px">Find the score you need on the final test.</p><div class="r"><div><small>Current %</small><input id="wc" type="number" value="${o?o.toFixed(0):70}"></div><div><small>Target %</small><input id="wg" type="number" value="85"></div></div><small>Final test weight %</small><input id="ww" type="number" value="40"><button class="btn" onclick="sim()">Calculate</button><p id="wr" style="margin-top:10px;font-weight:700"></p></div>
+${S.grades.length?`<div class="card"><h3>Score history</h3>${S.grades.map((g,i)=>`<div class="item"><div><b>${esc(g.s)}</b></div><span>${g.v}%</span><button class="x" onclick="del('grades',${i})">✕</button></div>`).join('')}</div>`:''}`},
+focus(){const o=S.tasks.filter(t=>!t.d),Q=(u,i,t,c,d)=>`<div style="background:color-mix(in srgb,${c} 16%,var(--c))"><h4>${t}</h4>${o.filter(x=>!!x.u==u&&!!x.i==i).map(x=>'• '+esc(x.t)).join('<br>')||'<span class="m">'+d+'</span>'}</div>`;
+return`<div class="card"><p class="m" style="text-align:center">${T.m==='focus'?'Focus session':'Break time'}</p><div class="timer">${fmt(T.left)}</div><div class="r" style="margin-top:12px"><button class="btn" onclick="startT()">${T.id?'Pause':'Start'}</button><button class="btn s" onclick="resetT()">Reset</button></div><p class="m" style="text-align:center;margin-top:10px">${S.focus[day()]||0} focus minutes today</p></div>
+<div class="card"><h3>Priority matrix</h3><div class="q">${Q(1,1,'Do first','#e5484d','Urgent + important')}${Q(0,1,'Schedule','#2457ff','Important')}${Q(1,0,'Quick wins','#f5a524','Urgent')}${Q(0,0,'Drop or later','#12a87a','Neither')}</div><small style="display:block;margin-top:8px">Mark tasks urgent or important in Plan.</small></div>`},
+habits(){const t=S.habits[day()]||{},L=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);return{l:D[(x.getDay()+6)%7],...(S.habits[day(x)]||{})}}),z=L.filter(x=>x.sl),av=z.length?z.reduce((a,x)=>a+x.sl,0)/z.length:0,r=S.refl.length-1,R=S.refl[r];
+return`<div class="card"><h3>Today's routine</h3><div class="r"><div><small>Sleep (hours)</small><input id="hs" type="number" step="0.5" value="${t.sl||''}"></div><div><small>Reading (minutes)</small><input id="hr" type="number" value="${t.rd||''}"></div></div><button class="btn g" onclick="saveH()">Save today</button></div>
+<div class="card"><h3>Your week</h3><div class="chart">${L.map(x=>`<div><i style="height:${(x.sl||0)/10*100}%;background:var(--g)"></i><small>${x.l}</small></div>`).join('')}</div><small style="display:block;margin-top:8px">Bars show hours of sleep. ${z.length?(av<7?`You average ${av.toFixed(1)} hours. Aim for 7 or more to remember what you study.`:`You average ${av.toFixed(1)} hours. Great rhythm.`):'Log your sleep to see your pattern.'}</small></div>
+<div class="card"><h3>Weekly reflection</h3><p class="m" style="margin-bottom:8px">Takes 2 minutes. Best done on Sundays.</p><input id="rs" list="sl" placeholder="Which subject felt hardest?"><datalist id="sl">${subs().map(x=>`<option value="${esc(x.s)}">`).join('')}</datalist><select id="rf"><option>Great week</option><option>Good week</option><option>Okay week</option><option>Tough week</option></select><textarea id="rn" placeholder="What will you change next week?"></textarea><button class="btn" onclick="addR()">Save reflection</button></div>
+${R?`<div class="card"><h3>Latest reflection</h3><p><b>${esc(R.s)}</b> felt hardest. ${esc(R.f)}.</p><p class="m">${esc(R.n)}</p><button class="btn s" style="margin-top:10px" onclick="extra(${r})">Add extra practice to Plan</button></div>`:''}`},
+notes(){return`<div class="card"><h3>New note</h3><input id="nt" placeholder="Title"><textarea id="nb" placeholder="Summary or key points"></textarea><button class="btn" onclick="addN()">Save note</button></div>
+<input placeholder="Search notes" value="${esc(Q.n)}" oninput="Q.n=this.value;$('#nl').innerHTML=NL()"><div id="nl" style="display:grid;gap:14px">${NL()}</div>
+<div class="card"><h3>Flashcards</h3><input id="fq" placeholder="Question"><input id="fa" placeholder="Answer"><button class="btn g" onclick="addF()">Add flashcard</button>${S.cards.map((c,i)=>`<div class="fc" onclick="this.classList.toggle('f')"><span>${esc(c.q)}</span><span>${esc(c.a)}</span></div>`).join('')}<small style="display:block;margin-top:8px">${S.cards.length?'Tap a card to flip it.':''}</small></div>`}};
+function render(){$('#app').innerHTML=V[tab]()+SJ();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
+ap();render();chk();setInterval(chk,60000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
